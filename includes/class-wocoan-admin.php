@@ -32,7 +32,7 @@ class WOCOAN_Admin {
 	 * @var array
 	 */
 	protected $tabs = array(
-		'dashboard'  => 'Dashboard',
+		'dashboard'  => 'Overview',
 		'post-types' => 'Post Types',
 		'taxonomies' => 'Taxonomies',
 		'settings'   => 'Settings',
@@ -144,24 +144,24 @@ class WOCOAN_Admin {
 	 * @return string
 	 */
 	protected function get_current_tab() {
-	$tab = 'dashboard';
-
-	$has_valid_nonce = isset( $_GET['wocoan_tab_nonce'] ) &&
-		wp_verify_nonce(
-			sanitize_text_field( wp_unslash( $_GET['wocoan_tab_nonce'] ) ),
-			'wocoan_admin_tab'
-		);
-
-	if ( $has_valid_nonce && isset( $_GET['tab'] ) ) {
-		$tab = sanitize_key( wp_unslash( $_GET['tab'] ) );
-	}
-
-	if ( ! array_key_exists( $tab, $this->tabs ) ) {
 		$tab = 'dashboard';
-	}
 
-	return $tab;
-}
+		$has_valid_nonce = isset( $_GET['wocoan_tab_nonce'] ) &&
+			wp_verify_nonce(
+				sanitize_text_field( wp_unslash( $_GET['wocoan_tab_nonce'] ) ),
+				'wocoan_admin_tab'
+			);
+
+		if ( $has_valid_nonce && isset( $_GET['tab'] ) ) {
+			$tab = sanitize_key( wp_unslash( $_GET['tab'] ) );
+		}
+
+		if ( ! array_key_exists( $tab, $this->tabs ) ) {
+			$tab = 'dashboard';
+		}
+
+		return $tab;
+	}
 
 	/**
 	 * Get screen filters.
@@ -169,51 +169,68 @@ class WOCOAN_Admin {
 	 * @return array
 	 */
 	protected function get_filters() {
-	// Verify nonce first
+		$has_valid_nonce = isset( $_GET['wocoan_filter_nonce'] ) &&
+			wp_verify_nonce(
+				sanitize_text_field( wp_unslash( $_GET['wocoan_filter_nonce'] ) ),
+				'wocoan_filter_reports'
+			);
+
+		if ( ! $has_valid_nonce ) {
+			return array(
+				'post_type'  => '',
+				'date_from'  => '',
+				'date_to'    => '',
+				'date_range' => '',
+			);
+		}
+
+		$filters = array(
+			'post_type'  => isset( $_GET['wocoan_post_type'] ) ? sanitize_key( wp_unslash( $_GET['wocoan_post_type'] ) ) : '',
+			'date_from'  => isset( $_GET['wocoan_date_from'] ) ? sanitize_text_field( wp_unslash( $_GET['wocoan_date_from'] ) ) : '',
+			'date_to'    => isset( $_GET['wocoan_date_to'] ) ? sanitize_text_field( wp_unslash( $_GET['wocoan_date_to'] ) ) : '',
+			'date_range' => isset( $_GET['wocoan_date_range'] ) ? sanitize_key( wp_unslash( $_GET['wocoan_date_range'] ) ) : '',
+		);
+
+		$timestamp = current_time( 'timestamp' );
+		$today     = wp_date( 'Y-m-d', $timestamp );
+
+		switch ( $filters['date_range'] ) {
+			case 'last_7_days':
+				$filters['date_from'] = wp_date( 'Y-m-d', strtotime( '-7 days', $timestamp ) );
+				$filters['date_to']   = $today;
+				break;
+
+			case 'last_30_days':
+				$filters['date_from'] = wp_date( 'Y-m-d', strtotime( '-30 days', $timestamp ) );
+				$filters['date_to']   = $today;
+				break;
+
+			case 'last_12_months':
+				$filters['date_from'] = wp_date( 'Y-m-d', strtotime( '-12 months', $timestamp ) );
+				$filters['date_to']   = $today;
+				break;
+		}
+
+		return $filters;
+	}
+
+	/**
+ * Determine whether the report should run.
+ *
+ * @return bool
+ */
+protected function should_run_report() {
 	$has_valid_nonce = isset( $_GET['wocoan_filter_nonce'] ) &&
 		wp_verify_nonce(
 			sanitize_text_field( wp_unslash( $_GET['wocoan_filter_nonce'] ) ),
 			'wocoan_filter_reports'
 		);
 
-	// If nonce is missing or invalid, return empty filters
 	if ( ! $has_valid_nonce ) {
-		return array(
-			'post_type'  => '',
-			'date_from'  => '',
-			'date_to'    => '',
-			'date_range' => '',
-		);
+		return false;
 	}
 
-	$filters = array(
-		'post_type'  => isset( $_GET['wocoan_post_type'] ) ? sanitize_key( wp_unslash( $_GET['wocoan_post_type'] ) ) : '',
-		'date_from'  => isset( $_GET['wocoan_date_from'] ) ? sanitize_text_field( wp_unslash( $_GET['wocoan_date_from'] ) ) : '',
-		'date_to'    => isset( $_GET['wocoan_date_to'] ) ? sanitize_text_field( wp_unslash( $_GET['wocoan_date_to'] ) ) : '',
-		'date_range' => isset( $_GET['wocoan_date_range'] ) ? sanitize_key( wp_unslash( $_GET['wocoan_date_range'] ) ) : '',
-	);
-
-	$timestamp = current_time( 'timestamp' );
-	$today     = wp_date( 'Y-m-d', $timestamp );
-
-	switch ( $filters['date_range'] ) {
-		case 'last_7_days':
-			$filters['date_from'] = wp_date( 'Y-m-d', strtotime( '-7 days', $timestamp ) );
-			$filters['date_to']   = $today;
-			break;
-
-		case 'last_30_days':
-			$filters['date_from'] = wp_date( 'Y-m-d', strtotime( '-30 days', $timestamp ) );
-			$filters['date_to']   = $today;
-			break;
-
-		case 'last_12_months':
-			$filters['date_from'] = wp_date( 'Y-m-d', strtotime( '-12 months', $timestamp ) );
-			$filters['date_to']   = $today;
-			break;
-	}
-
-	return $filters;
+	return isset( $_GET['wocoan_run_report'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['wocoan_run_report'] ) );
 }
 
 	/**
@@ -223,15 +240,32 @@ class WOCOAN_Admin {
 	 * @return void
 	 */
 	protected function render_tabs( $current_tab ) {
+		$filters           = $this->get_filters();
+		$should_run_report = $this->should_run_report();
 		?>
 		<nav class="nav-tab-wrapper">
 			<?php foreach ( $this->tabs as $tab_key => $label ) : ?>
 				<?php
+				$args = array(
+					'page' => 'marbak-word-count-analytics',
+					'tab'  => $tab_key,
+				);
+
+				if ( $should_run_report && 'settings' !== $tab_key ) {
+					$args['wocoan_run_report']   = '1';
+					$args['wocoan_post_type']    = $filters['post_type'];
+					$args['wocoan_date_range']   = $filters['date_range'];
+					$args['wocoan_date_from']    = $filters['date_from'];
+					$args['wocoan_date_to']      = $filters['date_to'];
+					$args['wocoan_filter_nonce'] = wp_create_nonce( 'wocoan_filter_reports' );
+				}
+
 				$url = wp_nonce_url(
-	admin_url( 'admin.php?page=marbak-word-count-analytics&tab=' . $tab_key ),
-	'wocoan_admin_tab',
-	'wocoan_tab_nonce'
-);
+					add_query_arg( $args, admin_url( 'admin.php' ) ),
+					'wocoan_admin_tab',
+					'wocoan_tab_nonce'
+				);
+
 				$class = ( $current_tab === $tab_key ) ? 'nav-tab nav-tab-active' : 'nav-tab';
 				?>
 				<a href="<?php echo esc_url( $url ); ?>" class="<?php echo esc_attr( $class ); ?>">
@@ -250,30 +284,30 @@ class WOCOAN_Admin {
 	 * @return void
 	 */
 	protected function render_filters_form( $current_tab, $filters ) {
-	$settings             = $this->settings->get_settings();
-	$excluded_post_types  = ! empty( $settings['excluded_post_types'] ) ? (array) $settings['excluded_post_types'] : array();
-	$public_post_types    = get_post_types(
-		array(
-			'public' => true,
-		),
-		'objects'
-	);
+		$settings            = $this->settings->get_settings();
+		$excluded_post_types = ! empty( $settings['excluded_post_types'] ) ? (array) $settings['excluded_post_types'] : array();
+		$public_post_types   = get_post_types(
+			array(
+				'public' => true,
+			),
+			'objects'
+		);
 
-	$post_types = array();
+		$post_types = array();
 
-	foreach ( $public_post_types as $post_type ) {
-		if ( in_array( $post_type->name, $excluded_post_types, true ) ) {
-			continue;
+		foreach ( $public_post_types as $post_type ) {
+			if ( in_array( $post_type->name, $excluded_post_types, true ) ) {
+				continue;
+			}
+
+			$post_types[ $post_type->name ] = $post_type;
 		}
-
-		$post_types[ $post_type->name ] = $post_type;
-	}
-	?>
+		?>
 		<form method="get" class="wocoan-filters">
-		    <?php wp_nonce_field( 'wocoan_filter_reports', 'wocoan_filter_nonce' ); ?>
-		    
+			<?php wp_nonce_field( 'wocoan_filter_reports', 'wocoan_filter_nonce' ); ?>
 			<input type="hidden" name="page" value="marbak-word-count-analytics" />
 			<input type="hidden" name="tab" value="<?php echo esc_attr( $current_tab ); ?>" />
+			<input type="hidden" name="wocoan_run_report" value="1" />
 
 			<div class="wocoan-filters-row">
 				<div class="wocoan-filter-field">
@@ -288,21 +322,21 @@ class WOCOAN_Admin {
 					</select>
 				</div>
 
-<div class="wocoan-filter-field">
-	<label for="wocoan_date_range"><?php esc_html_e( 'Quick range', 'marbak-word-count-analytics' ); ?></label>
-	<select id="wocoan_date_range" name="wocoan_date_range">
-		<option value=""><?php esc_html_e( 'All Time', 'marbak-word-count-analytics' ); ?></option>
-		<option value="last_7_days" <?php selected( $filters['date_range'], 'last_7_days' ); ?>>
-			<?php esc_html_e( 'Last 7 Days', 'marbak-word-count-analytics' ); ?>
-		</option>
-		<option value="last_30_days" <?php selected( $filters['date_range'], 'last_30_days' ); ?>>
-			<?php esc_html_e( 'Last 30 Days', 'marbak-word-count-analytics' ); ?>
-		</option>
-		<option value="last_12_months" <?php selected( $filters['date_range'], 'last_12_months' ); ?>>
-			<?php esc_html_e( 'Last 12 Months', 'marbak-word-count-analytics' ); ?>
-		</option>
-	</select>
-</div>
+				<div class="wocoan-filter-field">
+					<label for="wocoan_date_range"><?php esc_html_e( 'Quick range', 'marbak-word-count-analytics' ); ?></label>
+					<select id="wocoan_date_range" name="wocoan_date_range">
+						<option value=""><?php esc_html_e( 'All Time', 'marbak-word-count-analytics' ); ?></option>
+						<option value="last_7_days" <?php selected( $filters['date_range'], 'last_7_days' ); ?>>
+							<?php esc_html_e( 'Last 7 Days', 'marbak-word-count-analytics' ); ?>
+						</option>
+						<option value="last_30_days" <?php selected( $filters['date_range'], 'last_30_days' ); ?>>
+							<?php esc_html_e( 'Last 30 Days', 'marbak-word-count-analytics' ); ?>
+						</option>
+						<option value="last_12_months" <?php selected( $filters['date_range'], 'last_12_months' ); ?>>
+							<?php esc_html_e( 'Last 12 Months', 'marbak-word-count-analytics' ); ?>
+						</option>
+					</select>
+				</div>
 
 				<div class="wocoan-filter-field">
 					<label for="wocoan_date_from"><?php esc_html_e( 'Date from', 'marbak-word-count-analytics' ); ?></label>
@@ -336,18 +370,19 @@ class WOCOAN_Admin {
 	 * @return string
 	 */
 	protected function get_export_url( $report_type, $filters ) {
-	$args = array(
-		'action'           => 'wocoan_export_csv',
-		'report'           => $report_type,
-		'wocoan_post_type'    => $filters['post_type'],
-		'wocoan_date_range'   => $filters['date_range'],
-		'wocoan_date_from'    => $filters['date_from'],
-		'wocoan_date_to'      => $filters['date_to'],
-		'wocoan_export_nonce' => wp_create_nonce( 'wocoan_export_csv' ),
-	);
+		$args = array(
+			'action'              => 'wocoan_export_csv',
+			'report'              => $report_type,
+			'wocoan_post_type'    => $filters['post_type'],
+			'wocoan_date_range'   => $filters['date_range'],
+			'wocoan_date_from'    => $filters['date_from'],
+			'wocoan_date_to'      => $filters['date_to'],
+			'wocoan_run_report'   => '1',
+			'wocoan_export_nonce' => wp_create_nonce( 'wocoan_export_csv' ),
+		);
 
-	return admin_url( 'admin-post.php?' . http_build_query( $args ) );
-}
+		return admin_url( 'admin-post.php?' . http_build_query( $args ) );
+	}
 
 	/**
 	 * Render Dashboard tab.
@@ -356,9 +391,24 @@ class WOCOAN_Admin {
 	 * @return void
 	 */
 	protected function render_dashboard_tab( $filters ) {
+		$this->render_filters_form( 'dashboard', $filters );
+
+		if ( ! $this->should_run_report() ) {
+			?>
+			<div class="wocoan-card">
+				<h2><?php esc_html_e( 'Start a report', 'marbak-word-count-analytics' ); ?></h2>
+				<p><?php esc_html_e( 'Use the filters above and click Apply Filters to scan your site and generate word count reports.', 'marbak-word-count-analytics' ); ?></p>
+				<p><?php esc_html_e( 'Overview shows the global summary, while Post Types and Taxonomies provide detailed breakdowns.', 'marbak-word-count-analytics' ); ?></p>
+			</div>
+			<?php
+			return;
+		}
+
 		$summary = $this->reports->get_dashboard_summary( $filters );
 		?>
-		<?php $this->render_filters_form( 'dashboard', $filters ); ?>
+		<div class="wocoan-card">
+			<p><?php esc_html_e( 'Shows a site-wide summary of total words, post counts, averages, and top content groups.', 'marbak-word-count-analytics' ); ?></p>
+		</div>
 
 		<div class="wocoan-card-grid">
 			<div class="wocoan-card">
@@ -396,11 +446,22 @@ class WOCOAN_Admin {
 	 * @return void
 	 */
 	protected function render_post_types_tab( $filters ) {
+		$this->render_filters_form( 'post-types', $filters );
+
+		if ( ! $this->should_run_report() ) {
+			?>
+			<div class="wocoan-card">
+				<h2><?php esc_html_e( 'Post Types Report', 'marbak-word-count-analytics' ); ?></h2>
+				<p><?php esc_html_e( 'Use the filters above and click Apply Filters to generate the report.', 'marbak-word-count-analytics' ); ?></p>
+				<p><?php esc_html_e( 'This tab shows word count totals and averages grouped by post type.', 'marbak-word-count-analytics' ); ?></p>
+			</div>
+			<?php
+			return;
+		}
+
 		$rows       = $this->reports->get_post_type_report( $filters );
 		$export_url = $this->get_export_url( 'post-types', $filters );
 		?>
-		<?php $this->render_filters_form( 'post-types', $filters ); ?>
-
 		<div class="wocoan-card">
 			<div class="wocoan-section-header">
 				<h2><?php esc_html_e( 'Post Types Report', 'marbak-word-count-analytics' ); ?></h2>
@@ -408,6 +469,8 @@ class WOCOAN_Admin {
 					<?php esc_html_e( 'Export CSV', 'marbak-word-count-analytics' ); ?>
 				</a>
 			</div>
+
+			<p><?php esc_html_e( 'Shows word count totals and averages grouped by post type.', 'marbak-word-count-analytics' ); ?></p>
 
 			<?php if ( empty( $rows ) ) : ?>
 				<p><?php esc_html_e( 'No content matched the current filters.', 'marbak-word-count-analytics' ); ?></p>
@@ -446,11 +509,22 @@ class WOCOAN_Admin {
 	 * @return void
 	 */
 	protected function render_taxonomies_tab( $filters ) {
+		$this->render_filters_form( 'taxonomies', $filters );
+
+		if ( ! $this->should_run_report() ) {
+			?>
+			<div class="wocoan-card">
+				<h2><?php esc_html_e( 'Taxonomies Report', 'marbak-word-count-analytics' ); ?></h2>
+				<p><?php esc_html_e( 'Use the filters above and click Apply Filters to generate the report.', 'marbak-word-count-analytics' ); ?></p>
+				<p><?php esc_html_e( 'This tab shows word count totals and averages grouped by categories, tags, and custom taxonomies.', 'marbak-word-count-analytics' ); ?></p>
+			</div>
+			<?php
+			return;
+		}
+
 		$rows       = $this->reports->get_taxonomy_report( $filters );
 		$export_url = $this->get_export_url( 'taxonomies', $filters );
 		?>
-		<?php $this->render_filters_form( 'taxonomies', $filters ); ?>
-
 		<div class="wocoan-card">
 			<div class="wocoan-section-header">
 				<h2><?php esc_html_e( 'Taxonomies Report', 'marbak-word-count-analytics' ); ?></h2>
@@ -458,6 +532,8 @@ class WOCOAN_Admin {
 					<?php esc_html_e( 'Export CSV', 'marbak-word-count-analytics' ); ?>
 				</a>
 			</div>
+
+			<p><?php esc_html_e( 'Shows word count totals and averages grouped by categories, tags, and custom taxonomies.', 'marbak-word-count-analytics' ); ?></p>
 
 			<?php if ( empty( $rows ) ) : ?>
 				<p><?php esc_html_e( 'No taxonomy terms matched the current filters.', 'marbak-word-count-analytics' ); ?></p>

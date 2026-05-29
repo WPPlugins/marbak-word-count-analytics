@@ -4,7 +4,7 @@ Tags: word count, content audit, taxonomy, post types
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable Tag: 1.0.0
+Stable Tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,13 @@ If a post belongs to multiple taxonomy terms, its word count is included in each
 4. Settings screen
 
 == Changelog ==
+
+= 1.0.1 =
+* Improved first-run experience by generating reports only after clicking Apply Filters
+* Improved UI clarity with Overview, Post Types, and Taxonomies tab guidance
+* Improved large-site performance by avoiding automatic initial site scan
+* Refined admin interface and filter behavior
+* Minor cleanup and compatibility improvements
 
 = 1.0.0 =
 * Initial release

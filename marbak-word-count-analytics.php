@@ -3,7 +3,7 @@
  * Plugin Name: Marbak Word Count Analytics
  * Plugin URI:  https://wordpress.org/plugins/marbak-word-count-analytics/
  * Description: Analyze word counts across post types and taxonomy terms in WordPress.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      Marko Bakic
  * Author URI:  https://markobakic.com/
  * Text Domain: marbak-word-count-analytics
