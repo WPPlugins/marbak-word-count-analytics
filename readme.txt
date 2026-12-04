@@ -2,9 +2,9 @@
 Contributors: marbak
 Tags: word count, content audit, taxonomy, post types
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.1.5
 Requires PHP: 7.4
-Stable Tag: 1.0.1
+Stable Tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,12 @@ The plugin focuses on simplicity, accuracy, and useful reporting rather than unn
 - Optional inclusion of post excerpts
 - Optional shortcode stripping before counting
 - Clean and lightweight admin interface
+
+== Video Demo ==
+
+Watch Marbak Word Count Analytics in action:
+
+https://youtu.be/UhzH6CZ1vmo
 
 == Use Cases ==
 
@@ -77,6 +83,10 @@ If a post belongs to multiple taxonomy terms, its word count is included in each
 4. Settings screen
 
 == Changelog ==
+
+= 1.0.2 =
+* Added index.php files to plugin directories to prevent direct directory browsing
+* Minor internal cleanup with no functional changes
 
 = 1.0.1 =
 * Improved first-run experience by generating reports only after clicking Apply Filters

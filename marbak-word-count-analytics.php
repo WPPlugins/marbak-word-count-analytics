@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: Marbak Word Count Analytics
- * Plugin URI:  https://wordpress.org/plugins/marbak-word-count-analytics/
+ * Plugin URI:  https://markobakic.com/plugins/marbak-word-count-analytics/
  * Description: Analyze word counts across post types and taxonomy terms in WordPress.
- * Version:     1.0.1
+ * Version:     1.0.2
  * Author:      Marko Bakic
  * Author URI:  https://markobakic.com/
  * Text Domain: marbak-word-count-analytics
@@ -18,7 +18,7 @@
 defined( 'ABSPATH' ) || exit;
 
 if ( ! defined( 'WOCOAN_VERSION' ) ) {
-	define( 'WOCOAN_VERSION', '1.0.0' );
+	define( 'WOCOAN_VERSION', '1.0.2' );
 }
 
 if ( ! defined( 'WOCOAN_FILE' ) ) {
